@@ -9,7 +9,6 @@ maplibregl.setWorkerUrl(maplibreWorkerUrl)
 interface RouteMapProps {
   data: AnalyzeRoutesResponse | null
   selectedRouteId: string | null
-  onSelectRoute: (routeId: string) => void
   forecastHour: number
   showHeatmap: boolean
 }
@@ -94,7 +93,6 @@ function buildCheckpointsGeoJSON(data: AnalyzeRoutesResponse | null, selectedRou
 export function RouteMap({
   data,
   selectedRouteId,
-  onSelectRoute,
   forecastHour,
   showHeatmap,
 }: RouteMapProps) {
@@ -103,8 +101,6 @@ export function RouteMap({
   const mapLoadedRef = useRef(false)
   const markersRef = useRef<maplibregl.Marker[]>([])
   const popupRef = useRef<maplibregl.Popup | null>(null)
-  const onSelectRouteRef = useRef(onSelectRoute)
-  onSelectRouteRef.current = onSelectRoute
 
   const latestPropsRef = useRef({ data, selectedRouteId, forecastHour, showHeatmap })
   latestPropsRef.current = { data, selectedRouteId, forecastHour, showHeatmap }
@@ -247,11 +243,6 @@ export function RouteMap({
         },
       })
 
-      map.on('click', 'routes-line', (e: maplibregl.MapLayerMouseEvent) => {
-        const id = e.features?.[0]?.properties?.id
-        if (id) onSelectRouteRef.current(String(id))
-      })
-
       map.on('click', 'checkpoints-circle', (e: maplibregl.MapLayerMouseEvent) => {
         const feat = e.features?.[0]
         if (!feat || feat.geometry.type !== 'Point') return
@@ -288,12 +279,6 @@ export function RouteMap({
         map.getCanvas().style.cursor = 'pointer'
       })
       map.on('mouseleave', 'checkpoints-circle', () => {
-        map.getCanvas().style.cursor = ''
-      })
-      map.on('mouseenter', 'routes-line', () => {
-        map.getCanvas().style.cursor = 'pointer'
-      })
-      map.on('mouseleave', 'routes-line', () => {
         map.getCanvas().style.cursor = ''
       })
 

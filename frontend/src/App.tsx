@@ -132,7 +132,6 @@ export default function App() {
           <RouteMap
             data={data}
             selectedRouteId={selectedRouteId}
-            onSelectRoute={setSelectedRouteId}
             forecastHour={forecastHour}
             showHeatmap={showHeatmap}
           />
